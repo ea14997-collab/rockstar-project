@@ -35,10 +35,31 @@ inline void registerKeyPress(unsigned int key)
     if (isValidStroke(key, dtmsSince(startTime))) {
         switch (key) {
         // TODO
+        case KEY_ONE:
+            play(key1Sound);
+            break;
+        case KEY_TWO:
+            play(key2Sound);
+            break;
+        case KEY_THREE:
+            play(key3Sound);
+            break;
+        case KEY_FOUR:
+            play(key4Sound);
+            break;
+        default:
+            break;
         }
         // TODO
+        combo++;
+        if (combo > maxCombo)
+            maxCombo = combo;
+        score += 100 + combo * 10;
     } else {
         // TODO
+        play(keyMissSound);
+        combo = 0;
+        misses++;
     }
 }
 
@@ -50,6 +71,9 @@ inline void checkForLateKeys()
             if (ms - track[i].timestamp > reactionEpsilon + forgivenessEpsilon) {
                 track[i].type = KEY_NULL;
                 // TODO
+                play(keyMissSound);
+                combo = 0;
+                misses++;
             }
         }
     }
