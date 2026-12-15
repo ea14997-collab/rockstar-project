@@ -13,6 +13,11 @@ inline constexpr long long forgivenessEpsilon = 48; // ms
 inline constexpr long long trackSpacing = 3000; // ms; buffer on either end of the track
 inline size_t score = 0, combo = 0, maxCombo = 0, misses = 0;
 
+inline size_t perfectCount = 0, goodCount = 0, badCount = 0;
+inline std::string lastGradeText = "";
+inline Color lastGradeColor = WHITE;
+inline std::chrono::steady_clock::time_point lastGradeTime;
+
 struct Pick {
     KeyboardKey type;
     long long timestamp;
@@ -87,7 +92,7 @@ inline enum ProgramState {
 // track.h
 inline void loadTrack();
 inline void unloadTrack();
-inline bool isValidStroke(KeyboardKey key, long long ms);
+inline long long getStrokeOffset(unsigned int key, long long ms);
 inline void registerKeyPress(unsigned int key);
 inline void checkForLateKeys();
 
@@ -99,6 +104,7 @@ inline void drawScore();
 inline void drawFretboard();
 inline void drawKeys();
 inline void drawEndScreen();
+inline void drawFeedback();
 
 // assets.h
 void loadImages();

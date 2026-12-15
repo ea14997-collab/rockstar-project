@@ -1,0 +1,9 @@
+Rockstar is my rhythm game project for COM-122 written in C++ with raylib. The idea is simple: notes fall down four lanes and you press keys 1 through 4 when they reach the bridge line at the bottom.
+
+Right now the main loop works from start to finish. The game opens on the title screen and starts when you hit Enter. On the game screen, beat bars and note textures scroll down toward the bridge, and pressing keys plays the matching sound or a miss sound if you mistime it. I also added timing grades so each press shows Perfect!, Good, Bad, or Miss depending on how close to the timestamp you hit it, and the results screen at the end shows your score, accuracy percentage, max combo, and misses. Pressing Enter on the results screen resets everything and takes you back to the menu.
+
+One issue I ran into early on was that restarting the track didn't bring back the notes, because hitting or missing a note overwrites its key with KEY_NULL. To solve that, loadTrack copies the constant track1 array into a new dynamic array every time a run starts, and unloadTrack frees it afterwards. I also offset startTime by three seconds at the start of each run so the first notes have time to scroll down from the top of the screen instead of spawning right on the bridge.
+
+To build and run the project, you need CMake 3.22 or newer, Git, and a C++17 compiler. Raylib gets downloaded automatically by CMake during configuration. Run cmake -S . -B build and cmake --build build, then launch ./build/rockstar on Linux or macOS, or .\build\rockstar.exe on Windows.
+
+The base textures, sound effects, and ARCADE_N.TTF font come from the starter rockstar-project repository.

@@ -36,6 +36,10 @@ void update()
             combo = 0;
             maxCombo = 0;
             misses = 0;
+            perfectCount = 0;
+            goodCount = 0;
+            badCount = 0;
+            lastGradeText = "";
             unloadTrack();
             loadTrack();
             programState = menuState;
@@ -54,6 +58,7 @@ void draw()
         drawFretboard();
         drawKeys();
         drawScore();
+        drawFeedback();
         break;
     case endState:
         drawEndScreen();

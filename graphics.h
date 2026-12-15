@@ -56,6 +56,21 @@ inline void drawScore()
     drawText(comboText);
 }
 
+inline void drawFeedback()
+{
+    if (!lastGradeText.empty() && dtmsSince(lastGradeTime) < 600){
+        Text gradeText = {
+            lastGradeText,
+            lastGradeColor,
+            &defaultFont,
+            36.0f,
+            3.0f,
+            { 0.5f, 0.72f }
+        };
+        drawText(gradeText);
+    }
+}
+
 inline void drawFretboard()
 {
     const float xOffset = screenSize.x / 2.0f - 2.0f * keySize;
@@ -131,15 +146,33 @@ inline void drawEndScreen()
         { 0.5f, 0.2f }
     };
     drawText(resultsText);
+
+    const size_t totalAttempts = perfectCount + goodCount + badCount + misses;
+    int accuracy = 0;
+    if (totalAttempts > 0) {
+        const double weightedHits = perfectCount * 1.0 + goodCount * 0.75 + badCount * 0.5;
+        accuracy = static_cast<int>((weightedHits / static_cast<double>(totalAttempts)) * 100.0 + 0.5);
+    }
+
     Text scoreText = {
         "Score: " + std::to_string(score),
         WHITE,
         &defaultFont,
-        40.0f,
+        36.0f,
         3.0f,
-        { 0.5f, 0.4f }
+        { 0.5f, 0.34f }
     };
     drawText(scoreText);
+
+    Text accuracyText = {
+        "Accuracy: " + std::to_string(accuracy) + "%",
+        WHITE,
+        &defaultFont,
+        36.0f,
+        3.0f,
+        { 0.5f, 0.44f }
+    };
+    drawText(accuracyText);
 
     // TODO
     Text maxComboText = {
@@ -148,7 +181,7 @@ inline void drawEndScreen()
         &defaultFont,
         36.0f,
         3.0f,
-        { 0.5f, 0.52f }
+        { 0.5f, 0.54f }
     };
     drawText(maxComboText);
 

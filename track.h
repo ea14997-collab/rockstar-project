@@ -3,6 +3,8 @@
 
 #include "globals.h"
 
+#include <cmath>    
+
 inline void loadTrack()
 {
     trackSize = track1Size;
@@ -17,22 +19,24 @@ inline void unloadTrack()
     delete[] track;
 }
 
-inline bool isValidStroke(unsigned int key, long long ms)
+inline long long getStrokeOffset(unsigned int key, long long ms)
 {
-    for (int i = 0; i < trackSize; i++) {
+    for (size_t i = 0; i < trackSize; i++) {
         if (track[i].type == key) {
-            if (abs(ms - track[i].timestamp) < reactionEpsilon + forgivenessEpsilon) {
+            const long long diff = std::abs(ms - track[i].timestamp);
+            if (diff < reactionEpsilon + forgivenessEpsilon) {
                 track[i].type = KEY_NULL;
-                return true;
+                return diff;
             }
         }
     }
-    return false;
+    return -1;
 }
 
 inline void registerKeyPress(unsigned int key)
 {
-    if (isValidStroke(key, dtmsSince(startTime))) {
+    const long long diff = getStrokeOffset(key, dtmsSince(startTime));
+    if (diff >= 0 ) {
         switch (key) {
         // TODO
         case KEY_ONE:
@@ -54,12 +58,32 @@ inline void registerKeyPress(unsigned int key)
         combo++;
         if (combo > maxCombo)
             maxCombo = combo;
-        score += 100 + combo * 10;
+
+        if (diff <= 50) {
+            lastGradeText = "Perfect!";
+            lastGradeColor = GREEN;
+            perfectCount++;
+            score += 150 + combo * 10;
+        } else if (diff <= 110) {
+            lastGradeText = "Good";
+            lastGradeColor = YELLOW;
+            goodCount++;
+            score += 100 + combo * 10;
+        } else {
+            lastGradeText = "Bad";
+            lastGradeColor = ORANGE;
+            badCount++;
+            score += 50 + combo * 10;
+        }
+        lastGradeTime = std::chrono::steady_clock::now();
     } else {
         // TODO
         play(keyMissSound);
         combo = 0;
         misses++;
+        lastGradeText = "Miss";
+        lastGradeColor = RED;
+        lastGradeTime = std::chrono::steady_clock::now();
     }
 }
 
@@ -74,6 +98,9 @@ inline void checkForLateKeys()
                 play(keyMissSound);
                 combo = 0;
                 misses++;
+                lastGradeText = "Miss";
+                lastGradeColor = RED;
+                lastGradeTime = std::chrono::steady_clock::now();
             }
         }
     }
